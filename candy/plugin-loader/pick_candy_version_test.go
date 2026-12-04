@@ -58,7 +58,7 @@ func TestPickCandyVersion(t *testing.T) {
 
 	// Different per-entity versions, different tags -> the TAG is the only version, so the
 	// arbiter resolves by freshness and does NOT warn about the per-entity stamps: the
-	// `version:` field and #SchemaVersion were deleted (CHANGELOG/0.2026270.938.md), and
+	// `version:` field and #SchemaVersion were deleted (opencharly/spec `v0.2026270.938`), and
 	// PickCandyVersion's multi-version advisory was keyed on that field.
 	got, warn = capture(func(warn func(spec.DiagLevel, string, ...any)) spec.CandyCandidate {
 		return loaderkit.PickCandyVersion("github.com/o/r/layers/x", []spec.CandyCandidate{
