@@ -44,8 +44,6 @@ import (
 //go:embed schema/*.cue
 var schemaFS embed.FS
 
-const calver = "2026.192.0000"
-
 // NewProvider returns the loader provider — a pb.ProviderServer that ALSO implements
 // spec.DocParser (the typed per-document parse the host calls compiled-in).
 func NewProvider() pb.ProviderServer { return &provider{} }
@@ -54,7 +52,7 @@ func NewProvider() pb.ProviderServer { return &provider{} }
 // plugin's OWN self-contained CUE schema (schema/loader.cue) served over Describe — there is
 // NO schema-less plugin.
 func NewMeta() pb.PluginMetaServer {
-	return sdk.NewMeta(calver, []sdk.ProvidedCapability{
+	return sdk.NewMeta([]sdk.ProvidedCapability{
 		{Class: "loader", Word: "loader"},
 	}, schemaFS)
 }
