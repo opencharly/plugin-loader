@@ -91,14 +91,14 @@ func (*provider) WalkProject(rootDir string, rootData []byte, rootIdentity strin
 // copy in sdk/loaderkit (K-wave 2 cone R1, A2 unit 2, relocated from charly/layers.go's
 // parseCandyYAML). charly core reaches it here because charly/ may not import sdk/loaderkit; the
 // plugin-side scan drivers (candy/plugin-build) call loaderkit.ParseCandyManifest directly.
-func (*provider) ParseCandyManifest(path string, t spec.Threaded, vocab spec.CandyVocab) (*spec.Candy, error) {
+func (*provider) ParseCandyManifest(path string, t spec.Threaded, vocab spec.CandyVocab) (*spec.Candy, []spec.WordUse, error) {
 	return loaderkit.ParseCandyManifest(path, t, vocab)
 }
 
 // ProjectCandiesScanned implements spec.CandyScanner — the project's own candy scan off an
 // already-loaded *spec.UnifiedFile, delegating to the ONE copy in sdk/loaderkit (K-wave 2 cone R1,
 // A2 unit 3, relocated from charly/unified.go).
-func (*provider) ProjectCandiesScanned(uf *spec.UnifiedFile, rootDir string, parseDoc func(path string) (*spec.Candy, error)) (map[string]spec.ScannedCandy, error) {
+func (*provider) ProjectCandiesScanned(uf *spec.UnifiedFile, rootDir string, parseDoc func(path string) (*spec.Candy, []spec.WordUse, error)) (map[string]spec.ScannedCandy, error) {
 	return loaderkit.ProjectCandiesScanned(uf, rootDir, parseDoc)
 }
 
@@ -109,7 +109,7 @@ func (*provider) ProjectCandiesScanned(uf *spec.UnifiedFile, rootDir string, par
 // parse (mirrors WalkSeams.Parser above) — the candy-manifest parse threads the registered
 // DocParser + the registry-derived Threaded snapshot, so it stays host-side; only the scan+construct
 // logic moves here.
-func (*provider) ScanCandyManifest(path, name, manifestName string, parseManifest func(path string) (*spec.Candy, error)) (spec.CandyModel, spec.CandyView, spec.CandyRefs, error) {
+func (*provider) ScanCandyManifest(path, name, manifestName string, parseManifest func(path string) (*spec.Candy, []spec.WordUse, error)) (spec.CandyModel, spec.CandyView, spec.CandyRefs, error) {
 	return loaderkit.ScanCandyManifest(path, name, manifestName, parseManifest)
 }
 
@@ -124,7 +124,7 @@ func (*provider) ScanInlineCandy(name, sourceDir string, ly *spec.Candy) (spec.C
 // of a downloaded remote repository directory (only the bare refs in wantRefs), delegating to the
 // same sdk/loaderkit construction logic ScanCandyManifest uses, plus the Remote/RepoPath/SubPathPrefix
 // mutation + sibling-dep qualification loaderkit.ScanRemoteCandy performs.
-func (*provider) ScanRemoteCandy(repoDir, repoPath string, wantRefs map[string]bool, parseManifest func(path string) (*spec.Candy, error)) (map[string]spec.ScannedCandy, error) {
+func (*provider) ScanRemoteCandy(repoDir, repoPath string, wantRefs map[string]bool, parseManifest func(path string) (*spec.Candy, []spec.WordUse, error)) (map[string]spec.ScannedCandy, error) {
 	return loaderkit.ScanRemoteCandy(repoDir, repoPath, wantRefs, parseManifest)
 }
 
