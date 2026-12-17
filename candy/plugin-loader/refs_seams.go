@@ -24,11 +24,11 @@ import (
 // `buildengine-ensure-repo` / `buildengine-collect-remote-refs` host legs. A second private copy
 // here would be exactly the R3 duplicate this program removes.
 
-// refsSeams builds the fetch legs for one call. The refs backend moves to the `api:refs` call row
-// (opencharly/sdk#937), so no node identity is needed; until that row lands the seam refuses
-// rather than inventing an identity (sdk#908) or making a plugin-originated kind:refs request (D-ROLE-7).
+// refsSeams builds the fetch legs for one call. The refs backend is the `api:refs` call row;
+// this node-less call holds no authored #NodeInput identity, so the seam refuses rather than
+// inventing an identity or sending a plugin-originated kind:refs request (D-ROLE-7).
 func refsSeams(context.Context) (spec.RefsCollectSeams, error) {
-	return spec.RefsCollectSeams{}, fmt.Errorf("refs: the refs fetch awaits the api:refs call row (opencharly/sdk#937)")
+	return spec.RefsCollectSeams{}, fmt.Errorf("refs: the api:refs call row is unavailable")
 }
 
 // ResolveProjectRepo implements spec.ProjectLoader: it turns a `--repo` spec into a local cache path
