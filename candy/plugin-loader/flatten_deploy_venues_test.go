@@ -32,8 +32,8 @@ func TestFlattenVenuesByPosition_StampsAndHoists(t *testing.T) {
 				Node: &spec.DeployNode{
 					Target:           "pod",
 					AgentProvisioned: true,
-					Plan: []spec.Step{
-						{Check: "marker present", Op: spec.Op{Plugin: "file", PluginInput: map[string]any{"file": "/etc/charly-os-marker"}}},
+					Step: []spec.Step{
+						{Check: "marker present", Verb: "file", Input: map[string]any{"file": "/etc/charly-os-marker"}},
 					},
 				},
 			}},
@@ -42,8 +42,8 @@ func TestFlattenVenuesByPosition_StampsAndHoists(t *testing.T) {
 		"cross": {
 			Target: "pod",
 			Image:  "web",
-			Plan: []spec.Step{
-				{Check: "web serves marker", Op: spec.Op{Plugin: "http", PluginInput: map[string]any{"http": "http://127.0.0.1:8080/"}}},
+			Step: []spec.Step{
+				{Check: "web serves marker", Verb: "http", Input: "http://127.0.0.1:8080/"},
 			},
 			Member: []spec.Member{{
 				Name:     "migrate",
@@ -51,8 +51,8 @@ func TestFlattenVenuesByPosition_StampsAndHoists(t *testing.T) {
 				Node: &spec.DeployNode{
 					Target:           "pod",
 					AgentProvisioned: true,
-					Plan: []spec.Step{
-						{Check: "migration ran", Op: spec.Op{Plugin: "command", PluginInput: map[string]any{"command": "test -f /done"}}},
+					Step: []spec.Step{
+						{Check: "migration ran", Command: "test -f /done"},
 					},
 				},
 			}},
@@ -65,23 +65,23 @@ func TestFlattenVenuesByPosition_StampsAndHoists(t *testing.T) {
 
 	// default: one step hoisted, venue == bare deploy-level member name "os".
 	def := uf.Deploy["default"]
-	if len(def.Plan) != 1 {
-		t.Fatalf("default: want 1 hoisted step, got %d", len(def.Plan))
+	if len(def.Step) != 1 {
+		t.Fatalf("default: want 1 hoisted step, got %d", len(def.Step))
 	}
-	if def.Plan[0].Venue != "os" {
-		t.Errorf("default member step venue = %q, want %q", def.Plan[0].Venue, "os")
+	if def.Step[0].Venue != "os" {
+		t.Errorf("default member step venue = %q, want %q", def.Step[0].Venue, "os")
 	}
-	if os := def.MemberByName("os"); os != nil && len(os.Node.Plan) != 0 {
-		t.Errorf("default deploy-level member os.Plan should be cleared after hoist, got %d steps", len(os.Node.Plan))
+	if os := def.MemberByName("os"); os != nil && len(os.Node.Step) != 0 {
+		t.Errorf("default deploy-level member os.Plan should be cleared after hoist, got %d steps", len(os.Node.Step))
 	}
 
 	// cross: root step venue == "cross"; in-substrate member step venue == "cross.migrate".
 	cross := uf.Deploy["cross"]
-	if len(cross.Plan) != 2 {
-		t.Fatalf("cross: want 2 steps (root + hoisted member), got %d", len(cross.Plan))
+	if len(cross.Step) != 2 {
+		t.Fatalf("cross: want 2 steps (root + hoisted member), got %d", len(cross.Step))
 	}
 	venues := map[string]bool{}
-	for _, s := range cross.Plan {
+	for _, s := range cross.Step {
 		venues[s.Venue] = true
 	}
 	if !venues["cross"] {
@@ -99,8 +99,8 @@ func TestFlattenVenuesByPosition_GroupDirectStepRejected(t *testing.T) {
 	uf := &spec.UnifiedFile{Deploy: map[string]spec.DeployNode{
 		"grp": {
 			Target: "", // group, but carries a direct step → illegal
-			Plan: []spec.Step{
-				{Check: "stray", Op: spec.Op{Plugin: "command", PluginInput: map[string]any{"command": "true"}}},
+			Step: []spec.Step{
+				{Check: "stray", Command: "true"},
 			},
 		},
 	}}

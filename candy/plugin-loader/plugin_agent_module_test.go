@@ -27,7 +27,7 @@ func TestValidateIterateBed_RejectsUnknownAgent(t *testing.T) {
 
 	good := &spec.DeployNode{
 		Iterate: &spec.Iterate{Agent: []string{"claude"}, Sandbox: "check-sandbox"},
-		Plan:    []spec.Step{{Check: "the service responds"}},
+		Step:    []spec.Step{{Check: "the service responds"}},
 	}
 	if err := loaderkit.ValidateIterateBed(uf, "bed", good); err != nil {
 		t.Fatalf("known agent 'claude' was rejected: %v", err)
@@ -35,7 +35,7 @@ func TestValidateIterateBed_RejectsUnknownAgent(t *testing.T) {
 
 	bad := &spec.DeployNode{
 		Iterate: &spec.Iterate{Agent: []string{"ghost"}, Sandbox: "check-sandbox"},
-		Plan:    []spec.Step{{Check: "the service responds"}},
+		Step:    []spec.Step{{Check: "the service responds"}},
 	}
 	err := loaderkit.ValidateIterateBed(uf, "bed", bad)
 	if err == nil || !strings.Contains(err.Error(), "is not defined in the agent: catalog") {

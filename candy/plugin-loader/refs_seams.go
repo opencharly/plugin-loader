@@ -24,9 +24,11 @@ import (
 // `buildengine-ensure-repo` / `buildengine-collect-remote-refs` host legs. A second private copy
 // here would be exactly the R3 duplicate this program removes.
 
-// refsSeams builds the fetch legs for one call, delegating to the shared loaderkit builder.
-func refsSeams(ctx context.Context) (spec.RefsCollectSeams, error) {
-	return loaderkit.RefsSeamsFromContext(ctx)
+// refsSeams builds the fetch legs for one call. The refs backend is the `api:refs` call row;
+// this node-less call holds no authored #NodeInput identity, so the seam refuses rather than
+// inventing an identity or sending a plugin-originated kind:refs request (D-ROLE-7).
+func refsSeams(context.Context) (spec.RefsCollectSeams, error) {
+	return spec.RefsCollectSeams{}, fmt.Errorf("refs: the api:refs call row is unavailable")
 }
 
 // ResolveProjectRepo implements spec.ProjectLoader: it turns a `--repo` spec into a local cache path
@@ -34,7 +36,7 @@ func refsSeams(ctx context.Context) (spec.RefsCollectSeams, error) {
 // spec.NormalizeRepoSpec + a default-branch resolve + EnsureRepoDownloaded, i.e. pure spec vocabulary
 // wrapped around the one fetch this file drives. Keeping it in the kernel meant the kernel held
 // clone-and-cache logic for no reason the boundary law recognises.
-func (*provider) ResolveProjectRepo(ctx context.Context, repoSpec string) (string, error) {
+func (*server) ResolveProjectRepo(ctx context.Context, repoSpec string) (string, error) {
 	if repoSpec == "" {
 		return "", fmt.Errorf("empty --repo spec")
 	}
@@ -61,7 +63,7 @@ func (*provider) ResolveProjectRepo(ctx context.Context, repoSpec string) (strin
 // Relocated from charly/unified.go (K-wave 2 cone R1 unit 3), which is deleted: the body is
 // kind-blind ref vocabulary over the fetch this file already drives, and the host's
 // WalkSeams.ResolveRef wiring is now a one-line forward — the same route ResolveProjectRepo took.
-func (*provider) CanonicalRef(ctx context.Context, ref, baseDir string) (string, string, error) {
+func (*server) CanonicalRef(ctx context.Context, ref, baseDir string) (string, string, error) {
 	seams, err := refsSeams(ctx)
 	if err != nil {
 		return "", "", err

@@ -18,12 +18,12 @@ func TestApplyCueDefaultsResolvesADeclaredGate(t *testing.T) {
 		"gate-probe": {Def: "#GateProbe", Source: src},
 	}}
 	var out map[string]any
-	if err := (*provider)(nil).ApplyCueDefaults("gate-probe", &out, gates); err != nil {
+	if err := (*server)(nil).ApplyCueDefaults("gate-probe", &out, gates); err != nil {
 		t.Fatalf("the declared gate did not resolve: %v", err)
 	}
 	// The negative control: the same kind without the gate must FAIL — the base does not
 	// declare it, so a silent success here would mean the argument is ignored.
-	if err := (*provider)(nil).ApplyCueDefaults("gate-probe", &out, spec.Threaded{}); err == nil {
+	if err := (*server)(nil).ApplyCueDefaults("gate-probe", &out, spec.Threaded{}); err == nil {
 		t.Fatal("an undeclared kind resolved without its gate — the threaded argument is ignored")
 	}
 }

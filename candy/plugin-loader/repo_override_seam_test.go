@@ -4,7 +4,7 @@ package loader
 // spec.ProjectLoader.RepoOverrideDir is implemented HERE as a transit for loaderkit's ONE
 // CHARLY_REPO_OVERRIDE parser, with the env value read implementation-side (spec/proc.RepoOverrideEnv
 // — the seam signature carries ONLY repoPath). The compile-time assertion in f2_seam_test.go
-// (var _ spec.ProjectLoader = (*provider)(nil)) proves the method exists at the seam; the cases
+// (var _ spec.ProjectLoader = (*server)(nil)) proves the method exists at the seam; the cases
 // below prove it actually carries loaderkit's parse — a matching repo (short-form LHS included), a
 // non-matching repo, an unset override, and EVERY hard-error arm the delegator's doc comment
 // promises (a malformed pair, an empty directory, a missing directory, a non-directory target) — so
@@ -22,7 +22,7 @@ import (
 // CHARLY_REPO_OVERRIDE itself and returns loaderkit.RepoOverrideDir's answer verbatim.
 func TestRepoOverrideDirSeam(t *testing.T) {
 	dir := t.TempDir()
-	p := &provider{}
+	p := &server{}
 
 	// A matching override (bare owner/repo LHS auto-prefixes github.com, as in loaderkit).
 	t.Setenv(proc.RepoOverrideEnv, "opencharly/charly="+dir)

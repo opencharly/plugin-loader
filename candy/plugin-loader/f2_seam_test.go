@@ -14,13 +14,13 @@ import (
 
 // TestF2Seam_ProviderSatisfiesProjectLoader is the compile-time conformance proof: the loader
 // provider satisfies spec.ProjectLoader with the four new F2 methods present.
-var _ spec.ProjectLoader = (*provider)(nil)
+var _ spec.ProjectLoader = (*server)(nil)
 
 // TestF2Seam_CandyMethods drives CandyIsImage + BuildCandy through the compiled-in seam —
 // the box⊻layer routing the host foldCandyKind/materializeDiscoveredNode use.
 func TestF2Seam_CandyMethods(t *testing.T) {
-	p := &provider{}
-	img := spec.ParsedNode{Name: "my-image", Disc: "candy", Body: []byte(`{"base":"fedora"}`)}
+	p := &server{}
+	img := spec.ParsedNode{Name: "my-image", Disc: "candy", Body: []byte(`{"from":"fedora","description":"an image"}`)}
 	if !p.CandyIsImage(img) {
 		t.Fatal("CandyIsImage must report a base:-carrying body as an image")
 	}
@@ -40,20 +40,19 @@ func TestF2Seam_CandyMethods(t *testing.T) {
 // TestF2Seam_ParseDocStream drives the doc-stream composer through the compiled-in seam: one
 // node-form doc parses to one LoadedDoc, and the doc's directives bytes stay deterministic.
 func TestF2Seam_ParseDocStream(t *testing.T) {
-	p := &provider{}
+	p := &server{}
 	seams := spec.WalkSeams{
 		Parser: loaderkit.DocParser{},
 		Threaded: func() spec.Threaded {
 			return spec.Threaded{
 				Kinds:        map[string]bool{"candy": true},
-				Primaries:    map[string]string{},
 				DeployTraits: map[string]*spec.DeployTraits{},
 			}
 		},
 		GateDoc: func(_ string, _ []byte) error { return nil },
 	}
 	docs, imports, specs, err := p.ParseDocStream(
-		[]byte("redis:\n  candy:\n    name: redis\n"),
+		[]byte("redis:\n  description: a cache\n"),
 		"embedded", "", seams)
 	if err != nil {
 		t.Fatalf("ParseDocStream: %v", err)

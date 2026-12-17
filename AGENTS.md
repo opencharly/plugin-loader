@@ -12,7 +12,7 @@ Canonical files:
 - `candy/plugin-loader/charly.yml` — the `plugin-loader:` candy entity
   (`plugin:` block, `plan:` check).
 - `candy/plugin-loader/` — the Go source: `plugin.go`, `refs_seams.go`,
-  `schema/loader.cue`, `cmd/serve/main.go` (plus the plugin's own Go tests).
+  `schema/loader.cue` (plus the plugin's own Go tests).
 - `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — user overview only; never agent guidance.
 
