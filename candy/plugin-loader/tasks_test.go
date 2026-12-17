@@ -15,7 +15,7 @@ import (
 // pass (loaderkit.CompleteCandyRunOps) folds a candy's `run:` steps into RunOps
 // and OR-completes HasInstallFiles/HasContent with it.
 func TestCandy_HasInstallFiles_IncludesTasks(t *testing.T) {
-	m := spec.CandyModel{Plan: []spec.Step{{Run: "build", Op: spec.Op{Plugin: "command", PluginInput: map[string]any{"command": "true"}}}}}
+	m := spec.CandyModel{Step: []spec.Step{{Run: "build", Command: "true"}}}
 	v := spec.CandyView{}
 	loaderkit.CompleteCandyRunOps(&m, &v)
 	l := testCandy("x", m, v)

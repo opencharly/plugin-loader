@@ -35,7 +35,7 @@ The plugin is compiled into charly — no candy composition is needed.
 ## Layout
 
 - `candy/plugin-loader/` — the plugin module: `plugin.go`, `refs_seams.go`,
-  `schema/loader.cue`, `cmd/serve/main.go` (plus the plugin's own Go tests).
+  `schema/loader.cue` (plus the plugin's own Go tests).
 - `candy/plugin-loader/charly.yml` — the `plugin-loader:` candy entity.
 - `charly.yml` — the root project manifest (`discover: candy`).
 - `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
